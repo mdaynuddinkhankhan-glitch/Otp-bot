@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Packing Checklist</title>
+<style>
+:root{--bg:#0b1119;--panel:#17222e;--panel2:#101923;--line:#2b3947;--text:#eef5ff;--muted:#9eacbb;--gold:#ffb52e}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1119,#111d29);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px}
+.wrap{max-width:850px;margin:auto}.top{padding:8px 2px 18px}.top h1{font-size:25px;margin:0 0 5px}.top p{margin:0;color:var(--gold);font-weight:750}
+.dashboard,.section{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 12px 30px #0003}
+.dashboard{padding:18px}.dash-title{font-size:20px;font-weight:850;margin:0 0 5px}.sub{color:var(--muted);font-weight:600;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:17px;padding:16px;min-height:105px}.num{font-size:30px;font-weight:900}.stat small{display:block;color:var(--muted);font-weight:650;margin-top:7px;font-size:13px}
+.tools{display:grid;grid-template-columns:1fr auto auto;gap:10px;margin:16px 0}.tools input{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px;color:var(--text);font-size:15px}.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:14px;background:#263443;color:var(--text)}.btn.gold{background:var(--gold);color:#17120a}
+.section-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-size:17px;font-weight:900}.count{font-size:12px;color:#d8e4ef;background:#2a3948;border-radius:30px;padding:7px 10px;white-space:nowrap}
+.item{display:flex;gap:12px;padding:16px 17px;border-bottom:1px solid #293541;align-items:flex-start}.item:last-child{border-bottom:0}.item input[type=checkbox]{width:23px;height:23px;accent-color:#ffb52e;flex:0 0 auto;margin:2px 0 0}.details{min-width:0;flex:1}.name{font-size:16px;font-weight:800}.id{font-size:12px;color:var(--muted);margin-top:4px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chip{background:#263443;border:1px solid #3b4b5b;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:750}.parcel{color:#aebbc8;font-size:12px;font-weight:800;margin-top:9px}.done .name{text-decoration:line-through;color:#8d9aa7}.done{opacity:.68}
+.multi .section-head{background:#243343}.single .section-head{background:#202a34}
+.empty{display:none;text-align:center;color:var(--muted);padding:22px}
+
+.scanner{display:none;background:#111b27;border:1px solid #405064;border-radius:18px;padding:14px;margin:0 0 16px}
+.scanner video{width:100%;max-height:360px;object-fit:cover;background:#05080c;border-radius:12px}
+.scan-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scan-status{color:#ffca55;font-weight:750;font-size:14px;margin:10px 0 0;min-height:22px}
+.scan-frame{border:2px dashed #ffb52e;border-radius:12px;padding:8px;text-align:center;color:#dce7f4;margin-top:8px;font-size:12px}
+
+@media(min-width:620px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{min-height:112px}.top h1{font-size:30px}}
+@media(max-width:520px){body{padding:12px}.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}.btn{padding:12px 8px}}
+@media print{body{background:#fff;color:#111;padding:0}.dashboard,.section{box-shadow:none;background:#fff;color:#111;border:1px solid #bbb;break-inside:avoid}.stat,.tools input,.chip,.count{background:#f3f3f3;color:#111;border-color:#ccc}.sub,.id,.parcel,.stat small{color:#555}.section-head{background:#eee!important;color:#111}.item{border-color:#ddd}.btn,.tools,.scanner{display:none}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><h1>ORDER PACKING LIST</h1><p>Updated Order List · Previous orders removed</p></header>
+<section class="dashboard">
+<div class="dash-title">📦 Order Checklist</div>
+<p class="sub">Double &amp; multi orders first · Single orders grouped by colour &amp; size · Tick after packing</p>
+<div class="stats">
+<div class="stat"><div class="num" id="customers">11</div><small>Total customers / parcels</small></div>
+<div class="stat"><div class="num" id="pieces">17 PCS</div><small>Total pieces</small></div>
+<div class="stat"><div class="num" id="completed">0</div><small>Completed customers</small></div>
+<div class="stat"><div class="num" id="remaining">11</div><small>Remaining customers</small></div>
+<div class="stat"><div class="num" id="packed">0</div><small>Packed pieces</small></div>
+<div class="stat"><div class="num" id="piecesLeft">17</div><small>Pieces remaining</small></div>
+<div class="stat"><div class="num">4</div><small>Double / multi · 10 pieces</small></div>
+<div class="stat"><div class="num">7</div><small>Single · 7 pieces</small></div>
+</div></section>
+<div class="tools">
+<input id="search" type="search" placeholder="🔎 Search name, ID, colour or size...">
+<button class="btn" onclick="openScanner()">📷 Scan Parcel ID</button>
+<button class="btn" onclick="resetTicks()">Reset ticks</button>
+<button class="btn gold" onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<div class="scanner" id="scannerPanel">
+  <div style="font-size:18px;font-weight:900;margin-bottom:10px">📷 Parcel ID Scanner</div>
+  <video id="cameraVideo" autoplay playsinline muted></video>
+  <div class="scan-frame">পার্সেলের ID নম্বরটি ক্যামেরার মাঝখানে পরিষ্কারভাবে ধরুন</div>
+  <div class="scan-actions">
+    <button class="btn gold" id="startScanBtn" onclick="startAutoScan()">Start Auto Scan</button>
+    <button class="btn" onclick="stopScanner()">Close Camera</button>
+  </div>
+  <div class="scan-status" id="scanStatus">ক্যামেরা চালু করতে Start Auto Scan চাপুন।</div>
+</div>
+<div id="orders">
+<section class="section multi">
+<div class="section-head"><span>DOUBLE / MULTI ORDER</span><span class="count">4 customers · 10 pieces</span></div>
+<div class="item" data-pieces="2">
+      <input type="checkbox" class="tick" aria-label="Mark Kayenath packed">
+      <div class="details">
+        <div class="name">Kayenath</div>
+        <div class="id">ID: 336030775</div>
+        <div class="chips"><span class="chip">Coffee · L</span><span class="chip">Black · L</span><span class="chip">2 pieces</span></div>
+        <div class="parcel">#M1</div>
+      </div>
+    </div><div class="item" data-pieces="4">
+      <input type="checkbox" class="tick" aria-label="Mark Juel packed">
+      <div class="details">
+        <div class="name">Juel</div>
+        <div class="id">ID: 334829552</div>
+        <div class="chips"><span class="chip">Off-White · L</span><span class="chip">Black · L</span><span class="chip">Pink · L</span><span class="chip">Navy Blue · L</span><span class="chip">4 pieces</span></div>
+        <div class="parcel">#M2</div>
+      </div>
+    </div><div class="item" data-pieces="2">
+      <input type="checkbox" class="tick" aria-label="Mark Mahfuja packed">
+      <div class="details">
+        <div class="name">Mahfuja</div>
+        <div class="id">ID: 336491550</div>
+        <div class="chips"><span class="chip">Black · S</span><span class="chip">Off-White · S</span><span class="chip">2 pieces</span></div>
+        <div class="parcel">#M3</div>
+      </div>
+    </div><div class="item" data-pieces="2">
+      <input type="checkbox" class="tick" aria-label="Mark Oysharja packed">
+      <div class="details">
+        <div class="name">Oysharja</div>
+        <div class="id">ID: 336446517</div>
+        <div class="chips"><span class="chip">Coffee · M</span><span class="chip">Coffee · M</span><span class="chip">2 pieces</span></div>
+        <div class="parcel">#M4</div>
+      </div>
+    </div>
+</section>
+<section class="section single"><div class="section-head"><span>SINGLE — COFFEE · M</span><span class="count">2 customers · 2 pcs</span></div><div class="item" data-pieces="1">
+      <input type="checkbox" class="tick" aria-label="Mark Shayla packed">
+      <div class="details">
+        <div class="name">Shayla</div>
+        <div class="id">ID: 336034917</div>
+        <div class="chips"><span class="chip">Coffee · M</span><span class="chip">1 piece</span></div>
+        <div class="parcel">#CM1</div>
+      </div>
+    </div><div class="item" data-pieces="1">
+      <input type="checkbox" class="tick" aria-label="Mark Sumon packed">
+      <div class="details">
+        <div class="name">Sumon</div>
+        <div class="id">ID: 334478938</div>
+        <div class="chips"><span class="chip">Coffee · M</span><span class="chip">1 piece</span></div>
+        <div class="parcel">#CM2</div>
+      </div>
+    </div></section><section class="section single"><div class="section-head"><span>SINGLE — COFFEE · L</span><span class="count">1 customer · 1 pcs</span></div><div class="item" data-pieces="1">
+      <input type="checkbox" class="tick" aria-label="Mark Clara packed">
+      <div class="details">
+        <div class="name">Clara</div>
+        <div class="id">ID: 336463629</div>
+        <div class="chips"><span class="chip">Coffee · L</span><span class="chip">1 piece</span></div>
+        <div class="parcel">#CL1</div>
+      </div>
+    </div></section><section class="section single"><div class="section-head"><span>SINGLE — COFFEE · XL</span><span class="count">2 customers · 2 pcs</span></div><div class="item" data-pieces="1">
+      <input type="checkbox" class="tick" aria-label="Mark Muskan packed">
+      <div class="details">
+        <div class="name">Muskan</div>
+        <div class="id">ID: 334468204</div>
+        <div class="chips"><span class="chip">Coffee · XL</span><span class="chip">1 piece</span></div>
+        <div class="parcel">#CXL1</div>
+      </div>
+    </div><div class="item" data-pieces="1">
+      <input type="checkbox" class="tick" aria-label="Mark Sanjery packed">
+      <div class="details">
+        <div class="name">Sanjery</div>
+        <div class="id">ID: 336082599</div>
+        <div class="chips"><span class="chip">Coffee · XL</span><span class="chip">1 piece</span></div>
+        <div class="parcel">#CXL2</div>
+      </div>
+    </div></section><section class="section single"><div class="section-head"><span>SINGLE — NAVY BLUE · M</span><span class="count">1 customer · 1 pcs</span></div><div class="item" data-pieces="1">
+      <input type="checkbox" class="tick" aria-label="Mark Koyes packed">
+      <div class="details">
+        <div class="name">Koyes</div>
+        <div class="id">ID: 336036977</div>
+        <div class="chips"><span class="chip">Navy Blue · M</span><span class="chip">1 piece</span></div>
+        <div class="parcel">#NM1</div>
+      </div>
+    </div></section><section class="section single"><div class="section-head"><span>SINGLE — NAVY BLUE · XL</span><span class="count">1 customer · 1 pcs</span></div><div class="item" data-pieces="1">
+      <input type="checkbox" class="tick" aria-label="Mark Aneeka packed">
+      <div class="details">
+        <div class="name">Aneeka</div>
+        <div class="id">ID: 336445270</div>
+        <div class="chips"><span class="chip">Navy Blue · XL</span><span class="chip">1 piece</span></div>
+        <div class="parcel">#NXL1</div>
+      </div>
+    </div></section>
+<div class="stat" style="margin:16px 0 28px;background:#ffcf25;color:#171717;font-weight:950;font-size:18px">TOTAL: 11 PARCELS · 17 PCS</div>
+</div></div>
+<script>
+const ticks=[...document.querySelectorAll('.tick')];
+function update(){
+ let done=0,packed=0,total=0;
+ document.querySelectorAll('.item').forEach(item=>{
+  const n=Number(item.dataset.pieces||1); total+=n;
+  const checked=item.querySelector('.tick').checked;
+  if(checked){done++;packed+=n;item.classList.add('done')}else item.classList.remove('done');
+ });
+ document.getElementById('completed').textContent=done;
+ document.getElementById('remaining').textContent=11-done;
+ document.getElementById('packed').textContent=packed;
+ document.getElementById('piecesLeft').textContent=total-packed;
+}
+ticks.forEach(t=>t.addEventListener('change',update));
+function resetTicks(){ticks.forEach(t=>t.checked=false);update()}
+document.getElementById('search').addEventListener('input',e=>{
+ const q=e.target.value.toLowerCase().trim();
+ document.querySelectorAll('.item').forEach(item=>item.style.display=item.innerText.toLowerCase().includes(q)?'flex':'none');
+ document.querySelectorAll('.section').forEach(section=>{
+  const visible=[...section.querySelectorAll('.item')].some(i=>i.style.display!=='none');
+  section.style.display=visible?'block':'none';
+ });
+});
+
+let cameraStream = null;
+let ocrWorker = null;
+let scanning = false;
+let scanBusy = false;
+let lastMatchedId = "";
+const parcelIds = [...document.querySelectorAll('.item .id')].map(el => {
+  const m = el.textContent.match(/\d{8,}/);
+  return m ? m[0] : null;
+}).filter(Boolean);
+
+function openScanner(){
+  document.getElementById('scannerPanel').style.display='block';
+  document.getElementById('scannerPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('scanStatus').textContent='Start Auto Scan চাপুন।';
+}
+async function startAutoScan(){
+  const status=document.getElementById('scanStatus');
+  const video=document.getElementById('cameraVideo');
+  const btn=document.getElementById('startScanBtn');
+  if(scanning) return;
+  try{
+    status.textContent='ক্যামেরার অনুমতি নেওয়া হচ্ছে...';
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'}},audio:false
+    });
+    video.srcObject=cameraStream;
+    await video.play();
+    btn.disabled=true;
+    status.textContent='OCR প্রস্তুত হচ্ছে... প্রথমবার ইন্টারনেট লাগবে।';
+    if(!window.Tesseract){
+      await new Promise((resolve,reject)=>{
+        const s=document.createElement('script');
+        s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload=resolve;s.onerror=()=>reject(new Error('OCR library load হয়নি। ইন্টারনেট চেক করুন।'));
+        document.head.appendChild(s);
+      });
+    }
+    if(!ocrWorker){
+      ocrWorker=await Tesseract.createWorker('eng');
+      await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789'});
+    }
+    scanning=true;
+    status.textContent='স্ক্যান চলছে — Parcel ID ক্যামেরার সামনে ধরুন।';
+    scanLoop();
+  }catch(err){
+    status.textContent='ক্যামেরা/OCR চালু হয়নি: '+(err.message||err)+'। Chrome-এ camera permission দিন এবং HTTPS বা localhost ব্যবহার করুন।';
+    btn.disabled=false;
+    if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  }
+}
+async function scanLoop(){
+  if(!scanning || scanBusy) return;
+  const video=document.getElementById('cameraVideo');
+  if(video.readyState>=2 && video.videoWidth){
+    scanBusy=true;
+    try{
+      const canvas=document.createElement('canvas');
+      canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      const result=await ocrWorker.recognize(canvas);
+      const digits=(result.data.text||'').replace(/\D/g,'');
+      const found=parcelIds.find(id=>digits.includes(id));
+      if(found && found!==lastMatchedId){
+        const row=[...document.querySelectorAll('.item')].find(item=>{
+          const idEl=item.querySelector('.id');
+          return idEl && idEl.textContent.includes(found);
+        });
+        if(row){
+          const tick=row.querySelector('.tick');
+          if(!tick.checked){
+            tick.checked=true;
+            tick.dispatchEvent(new Event('change',{bubbles:true}));
+            lastMatchedId=found;
+            const customer=row.querySelector('.name')?.textContent||'Customer';
+            document.getElementById('scanStatus').textContent='✅ ID '+found+' মিলেছে — '+customer+' অটোমেটিক মার্ক হয়েছে।';
+            if(navigator.vibrate) navigator.vibrate(150);
+          }else{
+            lastMatchedId=found;
+            document.getElementById('scanStatus').textContent='এই Parcel ID আগেই মার্ক করা আছে: '+found;
+          }
+        }
+      }else if(!found){
+        lastMatchedId='';
+        document.getElementById('scanStatus').textContent='স্ক্যান চলছে — ID পরিষ্কারভাবে দেখান।';
+      }
+    }catch(e){
+      document.getElementById('scanStatus').textContent='ID পড়তে সমস্যা হচ্ছে। আলো বাড়িয়ে আরেকটু কাছে ধরুন।';
+    }finally{scanBusy=false;}
+  }
+  if(scanning) setTimeout(scanLoop,900);
+}
+function stopScanner(){
+  scanning=false;
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  const video=document.getElementById('cameraVideo');
+  video.srcObject=null;
+  document.getElementById('startScanBtn').disabled=false;
+  document.getElementById('scanStatus').textContent='ক্যামেরা বন্ধ করা হয়েছে।';
+}
+
+update();
+</script></body></html>
